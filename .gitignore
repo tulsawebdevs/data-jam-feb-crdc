@@ -12,5 +12,9 @@ typescript/dist/
 # Environment
 .env
 
+# Generated analysis artifacts
+outputs/
+python/notebooks/.ipynb_checkpoints/
+
 # macOS
 .DS_Store
