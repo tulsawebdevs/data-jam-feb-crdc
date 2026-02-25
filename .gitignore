@@ -1,0 +1,16 @@
+# Python
+.venv/
+python/.venv/
+__pycache__/
+*.pyc
+python/.python-version
+
+# Node / TypeScript
+typescript/node_modules/
+typescript/dist/
+
+# Environment
+.env
+
+# macOS
+.DS_Store

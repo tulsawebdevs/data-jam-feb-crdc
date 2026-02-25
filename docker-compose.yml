@@ -1,0 +1,36 @@
+services:
+  pg:
+    image: postgres:16-alpine
+    container_name: crdc-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-crdc}
+      POSTGRES_USER: ${POSTGRES_USER:-crdc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-crdc}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-crdc} -d ${POSTGRES_DB:-crdc}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  analysis:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["dev"]
+    depends_on:
+      pg:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-crdc}:${POSTGRES_PASSWORD:-crdc}@pg:5432/${POSTGRES_DB:-crdc}
+    volumes:
+      - .:/workspace
+    command: ["sleep", "infinity"]
+
+volumes:
+  pg_data:
